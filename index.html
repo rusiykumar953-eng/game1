@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brain Memory Booster</title>
+
+<style>
+body{
+    margin:0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+    color:white;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+}
+
+.container{
+    width:95%;
+    max-width:420px;
+    background:rgba(0,0,0,0.6);
+    border-radius:15px;
+    padding:20px;
+    text-align:center;
+    box-shadow:0 0 20px #00e5ff;
+}
+
+h1{
+    margin-bottom:10px;
+}
+
+button{
+    padding:12px 20px;
+    font-size:16px;
+    border:none;
+    border-radius:10px;
+    background:#00e5ff;
+    color:black;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+button:active{
+    transform:scale(0.95);
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:10px;
+    margin-top:20px;
+}
+
+.card{
+    height:70px;
+    background:#111;
+    border-radius:10px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:26px;
+    cursor:pointer;
+    user-select:none;
+}
+
+.card.open{
+    background:#00e5ff;
+    color:black;
+}
+
+.hidden{
+    display:none;
+}
+
+.info{
+    margin-top:10px;
+    font-size:14px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>🧠 Memory Booster</h1>
+    <p>Math + Science Brain Game</p>
+
+    <button id="startBtn">▶ Start Game</button>
+
+    <div class="info hidden" id="info">
+        Level: <span id="level">1</span>
+    </div>
+
+    <div class="grid hidden" id="gameGrid"></div>
+</div>
+
+<script>
+const symbols = [
+    "π","√","Δ","Ω","∞","∑","E","F",
+    "x²","÷","×","+","−","g","H₂O","Na"
+];
+
+let level = 1;
+let firstCard = null;
+let secondCard = null;
+let lock = false;
+
+const startBtn = document.getElementById("startBtn");
+const grid = document.getElementById("gameGrid");
+const levelText = document.getElementById("level");
+const info = document.getElementById("info");
+
+startBtn.onclick = () => {
+    startBtn.classList.add("hidden");
+    info.classList.remove("hidden");
+    grid.classList.remove("hidden");
+    startGame();
+};
+
+function startGame(){
+    grid.innerHTML = "";
+    firstCard = null;
+    secondCard = null;
+
+    let pairCount = level + 2;
+    let gameSymbols = symbols.slice(0,pairCount);
+    let cards = [...gameSymbols, ...gameSymbols];
+    cards.sort(()=>Math.random()-0.5);
+
+    cards.forEach(symbol=>{
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerText = "?";
+        card.dataset.value = symbol;
+
+        card.onclick = ()=>flipCard(card);
+        grid.appendChild(card);
+    });
+
+    levelText.innerText = level;
+}
+
+function flipCard(card){
+    if(lock || card.classList.contains("open")) return;
+
+    card.classList.add("open");
+    card.innerText = card.dataset.value;
+
+    if(!firstCard){
+        firstCard = card;
+    } else {
+        secondCard = card;
+        lock = true;
+
+        setTimeout(checkMatch,700);
+    }
+}
+
+function checkMatch(){
+    if(firstCard.dataset.value === secondCard.dataset.value){
+        firstCard = null;
+        secondCard = null;
+        lock = false;
+
+        if(document.querySelectorAll(".card.open").length === grid.children.length){
+            setTimeout(()=>{
+                level++;
+                alert("🔥 Level Up! Level " + level);
+                startGame();
+            },500);
+        }
+    } else {
+        firstCard.classList.remove("open");
+        secondCard.classList.remove("open");
+        firstCard.innerText = "?";
+        secondCard.innerText = "?";
+        firstCard = null;
+        secondCard = null;
+        lock = false;
+    }
+}
+</script>
+
+</body>
+</html>
